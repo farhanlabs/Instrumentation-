@@ -1,0 +1,1235 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>InstruPro Field Suite | Digital Instrumentation Assistant</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono for digital instrument readouts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons for crisp industrial iconography -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#161e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Industrial Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -7px;
+            background-color: #06b6d4;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.7);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.15);
+        }
+
+        /* Hide scrollbars cleanly for horizontal pills */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Print styles for Logbook Report */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-card {
+                border: 1px solid #ccc !important;
+                background: white !important;
+                color: black !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 pb-24 md:pb-10">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 shadow-lg no-print">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <!-- Custom SVG App Emblem (No external branding) -->
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 3"/>
+                        <path d="M8 3h8"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+                        InstruPro <span class="text-cyan-400">Field Suite</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 leading-tight">
+                        Digital Instrumentation Assistant • <span class="text-slate-200 font-medium">Md Farhan Rza</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Field Status Badge -->
+            <div class="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full shrink-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-[11px] font-semibold text-emerald-300 tracking-wide uppercase">Field Ready</span>
+            </div>
+        </div>
+
+        <!-- Desktop Top Navigation Tabs -->
+        <nav class="hidden md:flex max-w-4xl mx-auto mt-3 pt-2 border-t border-slate-800/80 gap-2">
+            <button onclick="switchTab('loop')" data-tab="loop" class="nav-btn flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/40">
+                <i data-lucide="activity" class="w-4 h-4"></i> 4–20mA Loop
+            </button>
+            <button onclick="switchTab('rtd')" data-tab="rtd" class="nav-btn flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-transparent">
+                <i data-lucide="thermometer" class="w-4 h-4"></i> RTD & TC
+            </button>
+            <button onclick="switchTab('logbook')" data-tab="logbook" class="nav-btn flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-transparent">
+                <i data-lucide="clipboard-check" class="w-4 h-4"></i> Cal Logbook
+            </button>
+            <button onclick="switchTab('troubleshoot')" data-tab="troubleshoot" class="nav-btn flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-transparent">
+                <i data-lucide="wrench" class="w-4 h-4"></i> Diagnostics
+            </button>
+            <button onclick="switchTab('converter')" data-tab="converter" class="nav-btn flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-transparent">
+                <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Unit Convert
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+
+        <!-- ========================================================= -->
+        <!-- MODULE 1: 4-20mA LOOP & CALIBRATION CALCULATOR            -->
+        <!-- ========================================================= -->
+        <section id="tab-loop" class="tab-content space-y-4">
+            
+            <!-- Mode & Unit Selector Bar -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-md">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <!-- Linear vs Square Root Toggle -->
+                    <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
+                        <button id="mode-linear" onclick="setLoopMode('linear')" class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white shadow transition-all">
+                            Linear (P / L / T)
+                        </button>
+                        <button id="mode-sqrt" onclick="setLoopMode('sqrt')" class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">
+                            Square Root (DP Flow)
+                        </button>
+                    </div>
+
+                    <!-- Engineering Unit Selector -->
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+                        <label for="loop-unit" class="text-xs text-slate-400 font-medium">Eng. Unit:</label>
+                        <select id="loop-unit" onchange="updateLoopFromCurrent()" class="bg-slate-950 border border-slate-700 text-slate-100 text-xs font-semibold rounded-lg px-3 py-1.5 focus:outline-none focus:border-cyan-500">
+                            <option value="Bar">Bar (Pressure)</option>
+                            <option value="PSI">PSI (Pressure)</option>
+                            <option value="kg/cm²">kg/cm²</option>
+                            <option value="°C">°C (Temperature)</option>
+                            <option value="m³/h">m³/h (Flow)</option>
+                            <option value="mmH2O">mmH₂O (Level/DP)</option>
+                            <option value="%">% (Valve/Span)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- LRV & URV Inputs -->
+                <div class="grid grid-cols-2 gap-3 mt-3.5 pt-3.5 border-t border-slate-800/80">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                            LRV (4 mA Value)
+                        </label>
+                        <input type="number" id="loop-lrv" value="0" step="any" oninput="updateLoopFromCurrent()"
+                            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                            URV (20 mA Value)
+                        </label>
+                        <input type="number" id="loop-urv" value="100" step="any" oninput="updateLoopFromCurrent()"
+                            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Digital Telemetry Readout Display -->
+            <div class="bg-gradient-to-b from-slate-900 to-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl relative overflow-hidden">
+                <!-- Subtle Top Accent Glow -->
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-cyan-500 via-blue-500 to-emerald-400"></div>
+
+                <!-- NAMUR NE43 Health Status Banner -->
+                <div id="namur-banner" class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 mb-4 transition-colors">
+                    <div class="flex items-center gap-2">
+                        <span id="namur-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span id="namur-status" class="text-xs font-bold text-emerald-300 tracking-wide">NAMUR NE43: NORMAL ACTIVE LOOP</span>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-400">4.0 – 20.0 mA</span>
+                </div>
+
+                <!-- 3 Primary Digital Meters -->
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+                        <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Loop Current</div>
+                        <div id="display-ma" class="font-mono text-xl sm:text-2xl font-bold text-cyan-400 mt-1">12.00</div>
+                        <div class="text-[11px] font-mono text-slate-500 mt-0.5">mA DC</div>
+                    </div>
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+                        <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Process Value</div>
+                        <div id="display-pv" class="font-mono text-xl sm:text-2xl font-bold text-white mt-1">50.00</div>
+                        <div id="display-unit" class="text-[11px] font-mono text-slate-400 mt-0.5">Bar</div>
+                    </div>
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+                        <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Span Output</div>
+                        <div id="display-pct" class="font-mono text-xl sm:text-2xl font-bold text-emerald-400 mt-1">50.0%</div>
+                        <div id="display-mode-label" class="text-[11px] font-mono text-slate-500 mt-0.5">Linear</div>
+                    </div>
+                </div>
+
+                <!-- Interactive Current Slider & 5-Point Calibration Presets -->
+                <div class="mt-5">
+                    <div class="flex justify-between items-center text-xs text-slate-400 mb-1.5">
+                        <span>Simulate Loop Current (3.5 – 21.0 mA)</span>
+                        <span class="font-mono text-cyan-400 font-semibold">5-Point Cal Check</span>
+                    </div>
+                    <input type="range" id="loop-slider" min="3.5" max="21.0" step="0.01" value="12.00" oninput="handleSliderChange(this.value)" class="w-full my-2">
+                    
+                    <!-- Quick Tap 5-Point Calibration Buttons -->
+                    <div class="grid grid-cols-5 gap-1.5 mt-3">
+                        <button onclick="setPresetMA(4)" class="py-2 px-1 bg-slate-800 hover:bg-cyan-600/30 border border-slate-700 hover:border-cyan-500 rounded-lg text-center transition-all active:scale-95">
+                            <div class="font-mono text-xs font-bold text-white">4 mA</div>
+                            <div class="text-[10px] text-slate-400">0%</div>
+                        </button>
+                        <button onclick="setPresetMA(8)" class="py-2 px-1 bg-slate-800 hover:bg-cyan-600/30 border border-slate-700 hover:border-cyan-500 rounded-lg text-center transition-all active:scale-95">
+                            <div class="font-mono text-xs font-bold text-white">8 mA</div>
+                            <div class="text-[10px] text-slate-400">25%</div>
+                        </button>
+                        <button onclick="setPresetMA(12)" class="py-2 px-1 bg-slate-800 hover:bg-cyan-600/30 border border-slate-700 hover:border-cyan-500 rounded-lg text-center transition-all active:scale-95">
+                            <div class="font-mono text-xs font-bold text-white">12 mA</div>
+                            <div class="text-[10px] text-slate-400">50%</div>
+                        </button>
+                        <button onclick="setPresetMA(16)" class="py-2 px-1 bg-slate-800 hover:bg-cyan-600/30 border border-slate-700 hover:border-cyan-500 rounded-lg text-center transition-all active:scale-95">
+                            <div class="font-mono text-xs font-bold text-white">16 mA</div>
+                            <div class="text-[10px] text-slate-400">75%</div>
+                        </button>
+                        <button onclick="setPresetMA(20)" class="py-2 px-1 bg-slate-800 hover:bg-cyan-600/30 border border-slate-700 hover:border-cyan-500 rounded-lg text-center transition-all active:scale-95">
+                            <div class="font-mono text-xs font-bold text-white">20 mA</div>
+                            <div class="text-[10px] text-slate-400">100%</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bidirectional Exact Numeric Inputs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-800">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Enter Current (mA) → Get PV</label>
+                        <div class="relative">
+                            <input type="number" id="input-ma" value="12.00" step="0.01" min="0" max="25" oninput="updateLoopFromCurrent()"
+                                class="w-full bg-slate-950 border border-cyan-500/50 rounded-xl pl-3 pr-12 py-2.5 font-mono text-base font-bold text-cyan-300 focus:outline-none focus:border-cyan-400">
+                            <span class="absolute right-3 top-3 text-xs font-mono text-slate-400">mA</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Enter Process Value (PV) → Get mA</label>
+                        <div class="relative">
+                            <input type="number" id="input-pv" value="50.00" step="any" oninput="updateLoopFromPV()"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-3 pr-14 py-2.5 font-mono text-base font-bold text-white focus:outline-none focus:border-cyan-400">
+                            <span id="input-pv-unit" class="absolute right-3 top-3 text-xs font-mono text-slate-400">Bar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collapsible Formula & Engineering Logic Card (For Interview Explanation) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                <button onclick="toggleFormulaCard()" class="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-800/50 transition-colors">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
+                        <span class="text-xs font-semibold text-slate-200">Engineering Formula & Logic (Interview Reference)</span>
+                    </div>
+                    <i id="formula-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+                </button>
+                <div id="formula-body" class="hidden px-4 pb-4 pt-1 border-t border-slate-800/80 text-xs text-slate-300 space-y-2.5">
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono text-[11px] space-y-1.5">
+                        <div class="text-cyan-400 font-semibold">// 1. Linear Transmitter Equation:</div>
+                        <div>I (mA) = 4 + 16 × [(PV - LRV) / (URV - LRV)]</div>
+                        <div>PV = LRV + [(I - 4) / 16] × (URV - LRV)</div>
+                        <div class="text-amber-400 font-semibold pt-1">// 2. Differential Pressure (DP) Flow Square Root:</div>
+                        <div>Flow % = √[(I - 4) / 16] × 100</div>
+                        <div>I (mA) = 4 + 16 × [(PV - LRV) / (URV - LRV)]²</div>
+                    </div>
+                    <p class="text-slate-400 leading-relaxed">
+                        <strong class="text-slate-200">Live Zero Advantage:</strong> 4 mA represents 0% process value, allowing the PLC/DCS to distinguish between a true zero reading (4 mA) and a broken wire or power failure (0 mA).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 2: RTD (PT100) & THERMOCOUPLE LOOKUP               -->
+        <!-- ========================================================= -->
+        <section id="tab-rtd" class="tab-content hidden space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Temperature Sensor Simulator</h2>
+                        <p class="text-xs text-slate-400">IEC 60751 RTD & NIST ITS-90 Thermocouple Standard</p>
+                    </div>
+                    <select id="sensor-type" onchange="handleSensorTypeChange()" class="bg-slate-950 border border-cyan-500/40 text-cyan-300 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none">
+                        <option value="PT100">RTD PT100 (α = 0.00385 Ω/Ω/°C)</option>
+                        <option value="K">Thermocouple Type K (Chromel–Alumel)</option>
+                        <option value="J">Thermocouple Type J (Iron–Constantan)</option>
+                        <option value="T">Thermocouple Type T (Copper–Constantan)</option>
+                    </select>
+                </div>
+
+                <!-- Ambient / Cold Junction Compensation (Shown for Thermocouples) -->
+                <div id="cjc-box" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-semibold text-amber-300">Cold Junction Compensation (CJC)</div>
+                        <div class="text-[11px] text-slate-400">Ambient terminal temp subtracted from mV output</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input type="number" id="cjc-temp" value="25" oninput="calcSensorFromTemp()" class="w-16 bg-slate-950 border border-amber-500/40 rounded-lg px-2 py-1 font-mono text-xs text-white text-center">
+                        <span class="text-xs text-slate-400">°C</span>
+                    </div>
+                </div>
+
+                <!-- Bidirectional Conversion Boxes -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+                        <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                            Process Temperature (°C)
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="sensor-temp" value="100" step="0.1" oninput="calcSensorFromTemp()"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-3 pr-10 py-2.5 font-mono text-lg font-bold text-white focus:outline-none focus:border-cyan-500">
+                            <span class="absolute right-3 top-3 text-sm font-mono text-slate-400">°C</span>
+                        </div>
+                        <div id="sensor-temp-f" class="text-[11px] font-mono text-slate-400 mt-1.5">= 212.0 °F | 373.15 K</div>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+                        <label id="sensor-elec-label" class="block text-[11px] font-semibold text-cyan-400 uppercase tracking-wider mb-1.5">
+                            RTD Resistance (Ohms Ω)
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="sensor-elec" value="138.51" step="0.01" oninput="calcSensorFromElec()"
+                                class="w-full bg-slate-900 border border-cyan-500/50 rounded-xl pl-3 pr-12 py-2.5 font-mono text-lg font-bold text-cyan-300 focus:outline-none focus:border-cyan-400">
+                            <span id="sensor-elec-unit" class="absolute right-3 top-3 text-sm font-mono text-cyan-400">Ω</span>
+                        </div>
+                        <div id="sensor-wiring-note" class="text-[11px] text-slate-400 mt-1.5">3-Wire / 4-Wire compensates lead resistance</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Standard Calibration Reference Table -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md">
+                <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <i data-lucide="table" class="w-4 h-4 text-cyan-400"></i> Quick Calibration Reference Chart
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase">
+                                <th class="py-2 px-2">Temp (°C)</th>
+                                <th class="py-2 px-2">PT100 (Ω)</th>
+                                <th class="py-2 px-2">Type K (mV)</th>
+                                <th class="py-2 px-2">Type J (mV)</th>
+                                <th class="py-2 px-2">Type T (mV)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sensor-ref-table" class="divide-y divide-slate-800/60 font-mono text-xs text-slate-300">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 3: DIGITAL LOOP CHECK & CALIBRATION LOGBOOK        -->
+        <!-- ========================================================= -->
+        <section id="tab-logbook" class="tab-content hidden space-y-4">
+            
+            <!-- KPI Summary Row -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 text-center">
+                    <div class="text-[10px] font-semibold text-slate-400 uppercase">Total Loops</div>
+                    <div id="kpi-total" class="font-mono text-xl font-bold text-white mt-0.5">3</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 text-center">
+                    <div class="text-[10px] font-semibold text-slate-400 uppercase">Pass / Calibrated</div>
+                    <div id="kpi-pass" class="font-mono text-xl font-bold text-emerald-400 mt-0.5">100%</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 text-center">
+                    <div class="text-[10px] font-semibold text-slate-400 uppercase">Open Faults</div>
+                    <div id="kpi-fault" class="font-mono text-xl font-bold text-rose-400 mt-0.5">0</div>
+                </div>
+            </div>
+
+            <!-- Add New Calibration Record Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md no-print">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-cyan-400"></i> Log Field Calibration / Loop Check
+                    </h2>
+                    <button onclick="window.print()" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Report
+                    </button>
+                </div>
+
+                <form id="logbook-form" onsubmit="addLogEntry(event)" class="space-y-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Tag Number *</label>
+                            <input type="text" id="log-tag" required placeholder="e.g. PT-104" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-xs text-white uppercase focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Instrument Type</label>
+                            <select id="log-type" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <option value="Pressure Transmitter">Pressure Transmitter</option>
+                                <option value="DP Flow Transmitter">DP Flow Transmitter</option>
+                                <option value="RTD / Temp Transmitter">RTD / Temp Transmitter</option>
+                                <option value="Control Valve (I/P)">Control Valve (I/P)</option>
+                                <option value="BMS Duct Sensor">BMS Duct Sensor</option>
+                            </select>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <label class="block text-[11px] text-slate-400 mb-1">Calibrated Range</label>
+                            <input type="text" id="log-range" required placeholder="e.g. 0–16 Bar" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-xs text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">As-Found Error</label>
+                            <input type="text" id="log-asfound" value="+0.12%" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-xs text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">As-Left Error</label>
+                            <input type="text" id="log-asleft" value="0.00%" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-xs text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Loop Status</label>
+                            <select id="log-status" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-cyan-500">
+                                <option value="PASS">PASS</option>
+                                <option value="CALIBRATED">CALIBRATED</option>
+                                <option value="FAULT">FAULT</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="log-remarks" placeholder="Field remarks (e.g., Zero trim done via HART communicator, loop verified at DCS)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                        <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs px-5 py-2.5 rounded-xl shadow-lg shadow-cyan-600/20 transition-all shrink-0">
+                            Save Record
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Saved Log Entries List -->
+            <div class="space-y-2.5" id="logbook-list">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 4: FIELD TROUBLESHOOTING & NAMUR DIAGNOSTICS       -->
+        <!-- ========================================================= -->
+        <section id="tab-troubleshoot" class="tab-content hidden space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md">
+                <h2 class="text-sm font-bold text-white mb-1">Interactive Field Fault Diagnostic Guide</h2>
+                <p class="text-xs text-slate-400 mb-3">Select an observed site symptom to view systematic troubleshooting steps:</p>
+
+                <!-- Symptom Selector Pills -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="symptom-buttons">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Active Diagnostic Solution Card -->
+            <div id="diagnostic-detail" class="bg-slate-900 border border-cyan-500/40 rounded-2xl p-4 shadow-lg space-y-3.5">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Control Valve Fail-Safe & NAMUR Quick Reference -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400"></i> Control Valve Fail-Safe Modes (Quick Reference)
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <div class="font-bold text-cyan-400">ATO — Air-to-Open (Fail-Close / FC)</div>
+                        <p class="text-slate-400 mt-1 leading-relaxed">
+                            Instrument air pressure pushes actuator stem to open valve. On air/power failure, spring forces valve <strong class="text-white">CLOSED</strong>. Used on fuel gas, steam, and hazardous chemical lines.
+                        </p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <div class="font-bold text-emerald-400">ATC — Air-to-Close (Fail-Open / FO)</div>
+                        <p class="text-slate-400 mt-1 leading-relaxed">
+                            Instrument air pressure closes the valve against spring force. On air/power failure, spring drives valve <strong class="text-white">OPEN</strong>. Used on cooling water lines and pressure relief bypasses.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 5: ENGINEERING UNIT CONVERTER                      -->
+        <!-- ========================================================= -->
+        <section id="tab-converter" class="tab-content hidden space-y-4">
+            <!-- Pressure Multi-Unit Converter -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Pressure Unit Converter</h2>
+                        <p class="text-xs text-slate-400">Type in any field to convert across all units simultaneously</p>
+                    </div>
+                    <button onclick="resetPressureUnits()" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium">Reset (1 Bar)</button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                        <label class="block text-[10px] font-bold text-cyan-400 uppercase mb-1">Bar</label>
+                        <input type="number" step="any" data-punit="bar" value="1" oninput="convertPressure(this)" class="p-input w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none">
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">PSI (lbf/in²)</label>
+                        <input type="number" step="any" data-punit="psi" value="14.5038" oninput="convertPressure(this)" class="p-input w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none">
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">kg/cm²</label>
+                        <input type="number" step="any" data-punit="kgcm2" value="1.01972" oninput="convertPressure(this)" class="p-input w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none">
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">kPa</label>
+                        <input type="number" step="any" data-punit="kpa" value="100" oninput="convertPressure(this)" class="p-input w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none">
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">MPa</label>
+                        <input type="number" step="any" data-punit="mpa" value="0.1" oninput="convertPressure(this)" class="p-input w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none">
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">mbar</label>
+                        <input type="number" step="any" data-punit="mbar" value="1000" oninput="convertPressure(this)" class="p-input w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none">
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">mmH₂O (4°C)</label>
+                        <input type="number" step="any" data-punit="mmh2o" value="10197.16" oninput="convertPressure(this)" class="p-input w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none">
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">inWC (Inches H₂O)</label>
+                        <input type="number" step="any" data-punit="inwc" value="401.463" oninput="convertPressure(this)" class="p-input w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temperature Multi-Unit Converter -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md">
+                <h2 class="text-sm font-bold text-white mb-3">Temperature Unit Converter</h2>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <label class="block text-[10px] font-bold text-cyan-400 uppercase mb-1">Celsius (°C)</label>
+                        <input type="number" step="any" id="conv-c" value="25" oninput="convertTemp('c')" class="w-full bg-transparent font-mono text-base font-bold text-white focus:outline-none">
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Fahrenheit (°F)</label>
+                        <input type="number" step="any" id="conv-f" value="77" oninput="convertTemp('f')" class="w-full bg-transparent font-mono text-base font-bold text-white focus:outline-none">
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kelvin (K)</label>
+                        <input type="number" step="any" id="conv-k" value="298.15" oninput="convertTemp('k')" class="w-full bg-transparent font-mono text-base font-bold text-white focus:outline-none">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Mobile Bottom Sticky Navigation Bar (Thumb-friendly for smartphone demo) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 px-1 py-1.5 no-print">
+        <div class="grid grid-cols-5 gap-1">
+            <button onclick="switchTab('loop')" data-tab="loop" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-cyan-400 bg-cyan-500/15 transition-all">
+                <i data-lucide="activity" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold mt-0.5">4-20mA</span>
+            </button>
+            <button onclick="switchTab('rtd')" data-tab="rtd" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition-all">
+                <i data-lucide="thermometer" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium mt-0.5">RTD/TC</span>
+            </button>
+            <button onclick="switchTab('logbook')" data-tab="logbook" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition-all">
+                <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium mt-0.5">Logbook</span>
+            </button>
+            <button onclick="switchTab('troubleshoot')" data-tab="troubleshoot" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition-all">
+                <i data-lucide="wrench" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium mt-0.5">Faults</span>
+            </button>
+            <button onclick="switchTab('converter')" data-tab="converter" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition-all">
+                <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium mt-0.5">Units</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // =========================================================================
+        // TAB NAVIGATION LOGIC
+        // =========================================================================
+        function switchTab(tabId) {
+            // Hide all sections
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Show target section
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            // Update all nav buttons (both mobile bottom & desktop top)
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-tab') === tabId;
+                if (isTarget) {
+                    btn.classList.add('bg-cyan-500/15', 'text-cyan-400');
+                    btn.classList.remove('text-slate-400');
+                } else {
+                    btn.classList.remove('bg-cyan-500/15', 'text-cyan-400');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+        }
+
+        // =========================================================================
+        // MODULE 1: 4-20mA LOOP & CALIBRATION CALCULATOR
+        // =========================================================================
+        let loopMode = 'linear'; // 'linear' or 'sqrt'
+
+        function setLoopMode(mode) {
+            loopMode = mode;
+            const linBtn = document.getElementById('mode-linear');
+            const sqrtBtn = document.getElementById('mode-sqrt');
+
+            if (mode === 'linear') {
+                linBtn.className = "flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white shadow transition-all";
+                sqrtBtn.className = "flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all";
+                document.getElementById('display-mode-label').textContent = "Linear";
+            } else {
+                sqrtBtn.className = "flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white shadow transition-all";
+                linBtn.className = "flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all";
+                document.getElementById('display-mode-label').textContent = "Sq. Root";
+            }
+            updateLoopFromCurrent();
+        }
+
+        function handleSliderChange(val) {
+            document.getElementById('input-ma').value = parseFloat(val).toFixed(2);
+            updateLoopFromCurrent();
+        }
+
+        function setPresetMA(maVal) {
+            document.getElementById('input-ma').value = maVal.toFixed(2);
+            document.getElementById('loop-slider').value = maVal;
+            updateLoopFromCurrent();
+        }
+
+        function updateLoopFromCurrent() {
+            const lrv = parseFloat(document.getElementById('loop-lrv').value) || 0;
+            const urv = parseFloat(document.getElementById('loop-urv').value) || 100;
+            const unit = document.getElementById('loop-unit').value;
+            let ma = parseFloat(document.getElementById('input-ma').value);
+
+            if (isNaN(ma)) ma = 4.0;
+
+            // Sync slider within its bounds
+            if (ma >= 3.5 && ma <= 21.0) {
+                document.getElementById('loop-slider').value = ma;
+            }
+
+            // Calculate normalized fraction (0.0 to 1.0)
+            const norm = (ma - 4.0) / 16.0;
+            let spanFraction = norm;
+
+            if (loopMode === 'sqrt') {
+                spanFraction = norm >= 0 ? Math.sqrt(norm) : -Math.sqrt(Math.abs(norm));
+            }
+
+            const pv = lrv + spanFraction * (urv - lrv);
+            const pct = spanFraction * 100;
+
+            // Update displays
+            document.getElementById('display-ma').textContent = ma.toFixed(2);
+            document.getElementById('display-pv').textContent = pv.toFixed(2);
+            document.getElementById('display-pct').textContent = pct.toFixed(1) + '%';
+            document.getElementById('display-unit').textContent = unit;
+            document.getElementById('input-pv-unit').textContent = unit;
+            document.getElementById('input-pv').value = pv.toFixed(2);
+
+            updateNamurBanner(ma);
+        }
+
+        function updateLoopFromPV() {
+            const lrv = parseFloat(document.getElementById('loop-lrv').value) || 0;
+            const urv = parseFloat(document.getElementById('loop-urv').value) || 100;
+            const pv = parseFloat(document.getElementById('input-pv').value);
+
+            if (isNaN(pv) || urv === lrv) return;
+
+            const spanFraction = (pv - lrv) / (urv - lrv);
+            let norm = spanFraction;
+
+            if (loopMode === 'sqrt') {
+                norm = spanFraction >= 0 ? Math.pow(spanFraction, 2) : -Math.pow(spanFraction, 2);
+            }
+
+            const ma = 4.0 + (norm * 16.0);
+            const pct = spanFraction * 100;
+
+            document.getElementById('input-ma').value = ma.toFixed(2);
+            if (ma >= 3.5 && ma <= 21.0) {
+                document.getElementById('loop-slider').value = ma;
+            }
+
+            document.getElementById('display-ma').textContent = ma.toFixed(2);
+            document.getElementById('display-pv').textContent = pv.toFixed(2);
+            document.getElementById('display-pct').textContent = pct.toFixed(1) + '%';
+
+            updateNamurBanner(ma);
+        }
+
+        function updateNamurBanner(ma) {
+            const banner = document.getElementById('namur-banner');
+            const dot = document.getElementById('namur-dot');
+            const status = document.getElementById('namur-status');
+
+            if (ma < 3.6) {
+                banner.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 mb-4 transition-colors";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping";
+                status.className = "text-xs font-bold text-rose-300 tracking-wide";
+                status.textContent = "NAMUR NE43: UNDER-RANGE FAULT (< 3.6 mA)";
+            } else if (ma >= 3.6 && ma < 4.0) {
+                banner.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 mb-4 transition-colors";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+                status.className = "text-xs font-bold text-amber-300 tracking-wide";
+                status.textContent = "NAMUR NE43: LOW SATURATION (3.8–4.0 mA)";
+            } else if (ma >= 4.0 && ma <= 20.0) {
+                banner.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 mb-4 transition-colors";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+                status.className = "text-xs font-bold text-emerald-300 tracking-wide";
+                status.textContent = "NAMUR NE43: NORMAL ACTIVE LOOP";
+            } else if (ma > 20.0 && ma <= 20.5) {
+                banner.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 mb-4 transition-colors";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+                status.className = "text-xs font-bold text-amber-300 tracking-wide";
+                status.textContent = "NAMUR NE43: HIGH SATURATION (20.0–20.5 mA)";
+            } else {
+                banner.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 mb-4 transition-colors";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping";
+                status.className = "text-xs font-bold text-rose-300 tracking-wide";
+                status.textContent = "NAMUR NE43: OVER-RANGE / BURNOUT (> 20.5 mA)";
+            }
+        }
+
+        function toggleFormulaCard() {
+            const body = document.getElementById('formula-body');
+            const chevron = document.getElementById('formula-chevron');
+            body.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        // =========================================================================
+        // MODULE 2: RTD (PT100) & THERMOCOUPLE LOOKUP ENGINE
+        // =========================================================================
+        // Callendar-Van Dusen constants for IEC 60751 PT100
+        const R0 = 100.0;
+        const CVD_A = 3.9083e-3;
+        const CVD_B = -5.775e-7;
+        const CVD_C = -4.183e-12;
+
+        function pt100TempToOhms(t) {
+            if (t >= 0) {
+                return R0 * (1 + CVD_A * t + CVD_B * t * t);
+            } else {
+                return R0 * (1 + CVD_A * t + CVD_B * t * t + CVD_C * (t - 100) * Math.pow(t, 3));
+            }
+        }
+
+        function pt100OhmsToTemp(r) {
+            // Binary search inversion for high accuracy between -200°C and 850°C
+            let low = -200, high = 850, mid = 0;
+            for (let i = 0; i < 40; i++) {
+                mid = (low + high) / 2;
+                if (pt100TempToOhms(mid) < r) low = mid;
+                else high = mid;
+            }
+            return mid;
+        }
+
+        // Standard NIST ITS-90 Reference Tables for Interpolation (Type K, J, T)
+        const tcTables = {
+            K: [
+                [-50, -1.889], [0, 0.000], [25, 1.000], [50, 2.023], [100, 4.096],
+                [150, 6.138], [200, 8.138], [300, 12.209], [400, 16.397], [500, 20.644],
+                [600, 24.905], [800, 33.275], [1000, 41.276]
+            ],
+            J: [
+                [-50, -2.431], [0, 0.000], [25, 1.277], [50, 2.585], [100, 5.269],
+                [150, 8.010], [200, 10.779], [300, 16.327], [400, 21.848], [500, 27.393],
+                [600, 33.102], [750, 42.281]
+            ],
+            T: [
+                [-50, -1.819], [0, 0.000], [25, 0.992], [50, 2.036], [100, 4.279],
+                [150, 6.704], [200, 9.288], [250, 12.013], [300, 14.862], [400, 20.872]
+            ]
+        };
+
+        function tcTempToMv(type, t) {
+            const pts = tcTables[type];
+            if (t <= pts[0][0]) return pts[0][1];
+            if (t >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+            for (let i = 0; i < pts.length - 1; i++) {
+                const [t1, mv1] = pts[i];
+                const [t2, mv2] = pts[i + 1];
+                if (t >= t1 && t <= t2) {
+                    return mv1 + ((t - t1) / (t2 - t1)) * (mv2 - mv1);
+                }
+            }
+            return 0;
+        }
+
+        function tcMvToTemp(type, mv) {
+            const pts = tcTables[type];
+            if (mv <= pts[0][1]) return pts[0][0];
+            if (mv >= pts[pts.length - 1][1]) return pts[pts.length - 1][0];
+            for (let i = 0; i < pts.length - 1; i++) {
+                const [t1, mv1] = pts[i];
+                const [t2, mv2] = pts[i + 1];
+                if (mv >= mv1 && mv <= mv2) {
+                    return t1 + ((mv - mv1) / (mv2 - mv1)) * (t2 - t1);
+                }
+            }
+            return 0;
+        }
+
+        function handleSensorTypeChange() {
+            const type = document.getElementById('sensor-type').value;
+            const cjcBox = document.getElementById('cjc-box');
+            const label = document.getElementById('sensor-elec-label');
+            const unit = document.getElementById('sensor-elec-unit');
+            const note = document.getElementById('sensor-wiring-note');
+
+            if (type === 'PT100') {
+                cjcBox.classList.add('hidden');
+                label.textContent = "RTD Resistance (Ohms Ω)";
+                unit.textContent = "Ω";
+                note.textContent = "3-Wire / 4-Wire compensates lead resistance";
+            } else {
+                cjcBox.classList.remove('hidden');
+                label.textContent = `Thermocouple Type ${type} EMF (mV)`;
+                unit.textContent = "mV";
+                note.textContent = "Requires compensating extension cable to PLC/Transmitter";
+            }
+            calcSensorFromTemp();
+        }
+
+        function calcSensorFromTemp() {
+            const type = document.getElementById('sensor-type').value;
+            const temp = parseFloat(document.getElementById('sensor-temp').value);
+            if (isNaN(temp)) return;
+
+            const f = (temp * 9/5) + 32;
+            const k = temp + 273.15;
+            document.getElementById('sensor-temp-f').textContent = `= ${f.toFixed(1)} °F | ${k.toFixed(2)} K`;
+
+            if (type === 'PT100') {
+                const ohms = pt100TempToOhms(temp);
+                document.getElementById('sensor-elec').value = ohms.toFixed(2);
+            } else {
+                const cjc = parseFloat(document.getElementById('cjc-temp').value) || 0;
+                const mvHot = tcTempToMv(type, temp);
+                const mvCold = tcTempToMv(type, cjc);
+                document.getElementById('sensor-elec').value = (mvHot - mvCold).toFixed(3);
+            }
+        }
+
+        function calcSensorFromElec() {
+            const type = document.getElementById('sensor-type').value;
+            const elec = parseFloat(document.getElementById('sensor-elec').value);
+            if (isNaN(elec)) return;
+
+            let temp = 0;
+            if (type === 'PT100') {
+                temp = pt100OhmsToTemp(elec);
+            } else {
+                const cjc = parseFloat(document.getElementById('cjc-temp').value) || 0;
+                const mvCold = tcTempToMv(type, cjc);
+                temp = tcMvToTemp(type, elec + mvCold);
+            }
+            document.getElementById('sensor-temp').value = temp.toFixed(1);
+            const f = (temp * 9/5) + 32;
+            const k = temp + 273.15;
+            document.getElementById('sensor-temp-f').textContent = `= ${f.toFixed(1)} °F | ${k.toFixed(2)} K`;
+        }
+
+        function populateSensorTable() {
+            const temps = [0, 25, 50, 100, 150, 200, 300];
+            const tbody = document.getElementById('sensor-ref-table');
+            tbody.innerHTML = temps.map(t => `
+                <tr class="hover:bg-slate-800/40">
+                    <td class="py-2 px-2 font-bold text-white">${t}°C</td>
+                    <td class="py-2 px-2 text-cyan-300">${pt100TempToOhms(t).toFixed(2)} Ω</td>
+                    <td class="py-2 px-2">${tcTempToMv('K', t).toFixed(3)}</td>
+                    <td class="py-2 px-2">${tcTempToMv('J', t).toFixed(3)}</td>
+                    <td class="py-2 px-2">${tcTempToMv('T', t).toFixed(3)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // =========================================================================
+        // MODULE 3: DIGITAL LOOP CHECK & CALIBRATION LOGBOOK
+        // =========================================================================
+        const defaultLogs = [
+            {
+                id: 1,
+                tag: "PT-101A",
+                type: "Pressure Transmitter",
+                range: "0 – 25 Bar",
+                asFound: "+0.18%",
+                asLeft: "0.00%",
+                status: "CALIBRATED",
+                remarks: "Zero & Span trimmed via HART 475; 5-point loop verified at DCS.",
+                date: "2026-11-28"
+            },
+            {
+                id: 2,
+                tag: "FT-204",
+                type: "DP Flow Transmitter",
+                range: "0 – 250 m³/h",
+                asFound: "+0.04%",
+                asLeft: "+0.04%",
+                status: "PASS",
+                remarks: "Square root extraction verified; impulse lines flushed & leak tested.",
+                date: "2026-11-27"
+            },
+            {
+                id: 3,
+                tag: "TT-305",
+                type: "RTD / Temp Transmitter",
+                range: "0 – 300 °C",
+                asFound: "0.00%",
+                asLeft: "0.00%",
+                status: "PASS",
+                remarks: "3-wire PT100 simulated with decade box; head-mounted transmitter OK.",
+                date: "2026-11-26"
+            }
+        ];
+
+        let logEntries = JSON.parse(localStorage.getItem('instrupro_logs')) || defaultLogs;
+
+        function renderLogs() {
+            const list = document.getElementById('logbook-list');
+            const total = logEntries.length;
+            const passed = logEntries.filter(l => l.status === 'PASS' || l.status === 'CALIBRATED').length;
+            const faults = logEntries.filter(l => l.status === 'FAULT').length;
+
+            document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-pass').textContent = total > 0 ? Math.round((passed / total) * 100) + '%' : '0%';
+            document.getElementById('kpi-fault').textContent = faults;
+
+            list.innerHTML = logEntries.map(item => {
+                let badgeClass = "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+                if (item.status === 'CALIBRATED') badgeClass = "bg-cyan-500/15 text-cyan-300 border-cyan-500/30";
+                if (item.status === 'FAULT') badgeClass = "bg-rose-500/15 text-rose-300 border-rose-500/30";
+
+                return `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 print-card">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-sm font-bold text-white">${item.tag}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">${item.status}</span>
+                            </div>
+                            <div class="text-xs text-slate-400 mt-0.5">${item.type} • Range: <span class="font-mono text-slate-200">${item.range}</span></div>
+                        </div>
+                        <button onclick="deleteLog(${item.id})" class="text-slate-500 hover:text-rose-400 p-1 no-print" title="Delete Entry">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-2.5 pt-2.5 border-t border-slate-800/80 text-[11px] font-mono">
+                        <div>As-Found: <span class="text-slate-200">${item.asFound}</span></div>
+                        <div>As-Left: <span class="text-emerald-400">${item.asLeft}</span></div>
+                    </div>
+                    ${item.remarks ? `<p class="text-xs text-slate-300 mt-2 bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-slate-800/80">${item.remarks}</p>` : ''}
+                </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+            localStorage.setItem('instrupro_logs', JSON.stringify(logEntries));
+        }
+
+        function addLogEntry(e) {
+            e.preventDefault();
+            const newItem = {
+                id: Date.now(),
+                tag: document.getElementById('log-tag').value.toUpperCase(),
+                type: document.getElementById('log-type').value,
+                range: document.getElementById('log-range').value,
+                asFound: document.getElementById('log-asfound').value,
+                asLeft: document.getElementById('log-asleft').value,
+                status: document.getElementById('log-status').value,
+                remarks: document.getElementById('log-remarks').value,
+                date: new Date().toISOString().split('T')[0]
+            };
+            logEntries.unshift(newItem);
+            renderLogs();
+            document.getElementById('logbook-form').reset();
+            document.getElementById('log-asfound').value = "+0.10%";
+            document.getElementById('log-asleft').value = "0.00%";
+        }
+
+        function deleteLog(id) {
+            logEntries = logEntries.filter(item => item.id !== id);
+            renderLogs();
+        }
+
+        // =========================================================================
+        // MODULE 4: FIELD TROUBLESHOOTING & NAMUR GUIDE
+        // =========================================================================
+        const diagnosticCases = [
+            {
+                id: "dead-loop",
+                title: "Transmitter Showing 0.00 mA (Dead Loop)",
+                badge: "Open Circuit / No Power",
+                causes: [
+                    "24V DC loop power supply tripped or fuse blown at marshalling cabinet.",
+                    "Loose terminal connection or broken signal cable in junction box (JB).",
+                    "Reverse polarity connection at transmitter (+ / - terminals swapped).",
+                    "Faulty transmitter electronics board."
+                ],
+                checkpoints: [
+                    "Measure DC voltage across transmitter terminals (should be 12V to 30V DC).",
+                    "If 24V is present at terminals but current is 0 mA, connect multimeter in series (mA mode) or check test diode.",
+                    "Verify loop resistance (typically 250 Ω for HART communication)."
+                ],
+                action: "Restore 24V DC supply, tighten JB ferrules, correct polarity, or replace transmitter electronics module."
+            },
+            {
+                id: "namur-fault",
+                title: "Stuck at < 3.6 mA or > 21.0 mA (NAMUR Alarm)",
+                badge: "Sensor Burnout / Diagnostics",
+                causes: [
+                    "Sensor element failure (e.g., RTD wire break or Thermocouple open circuit).",
+                    "Process pressure/level exceeding transmitter Upper Range Limit (URL).",
+                    "Moisture ingress inside transmitter housing causing board fault."
+                ],
+                checkpoints: [
+                    "Connect HART Communicator to read specific Device Diagnostic Status.",
+                    "Inspect sensor lead wires (especially RTD 3-wire/4-wire terminals).",
+                    "Verify configured LRV/URV parameters against actual process conditions."
+                ],
+                action: "Replace damaged sensor element, dry & seal housing O-rings, and clear diagnostic latch via HART."
+            },
+            {
+                id: "valve-hunting",
+                title: "Control Valve Hunting / Oscillating Continuously",
+                badge: "Positioner / Tuning Issue",
+                causes: [
+                    "Smart Positioner gain/sensitivity set too high or auto-tune not performed.",
+                    "Excessive stem packing friction (stiction) causing jerky movement.",
+                    "Instrument air supply pressure fluctuating or regulator diaphragm worn.",
+                    "Aggressive PID controller tuning (high Proportional gain / low Integral time)."
+                ],
+                checkpoints: [
+                    "Check air filter regulator (AFR) gauge (must be steady at rated supply, e.g., 1.4 or 4.0 Bar).",
+                    "Put controller in Manual mode: if hunting stops, issue is PID tuning; if hunting continues, issue is valve/positioner.",
+                    "Check feedback linkage arm for mechanical play/looseness."
+                ],
+                action: "Run Positioner Auto-Calibration, lubricate/adjust gland packing, stabilize AFR pressure, or detune PID loop."
+            },
+            {
+                id: "dp-zero",
+                title: "DP Flow Transmitter Reading Zero During Flow",
+                badge: "Impulse Line / Manifold Fault",
+                causes: [
+                    "3-Valve or 5-Valve manifold Equalizing valve left OPEN.",
+                    "High-Pressure (HP) or Low-Pressure (LP) isolation valve closed.",
+                    "Impulse tubing choked/plugged with process sludge or air-locked."
+                ],
+                checkpoints: [
+                    "Visually verify manifold valve positions: HP & LP Isolation OPEN, Equalizing CLOSED.",
+                    "Check DP reading on HART communicator; isolate and vent impulse lines safely."
+                ],
+                action: "Close equalizing valve, flush/bleed impulse lines, and perform zero trim under equalized static pressure."
+            }
+        ];
+
+        let activeCaseId = diagnosticCases[0].id;
+
+        function renderDiagnostics() {
+            const btnContainer = document.getElementById('symptom-buttons');
+            btnContainer.innerHTML = diagnosticCases.map(c => {
+                const active = c.id === activeCaseId;
+                return `
+                <button onclick="selectDiagnostic('${c.id}')" class="text-left p-3 rounded-xl border transition-all ${active ? 'bg-cyan-500/15 border-cyan-500 text-white shadow' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'}">
+                    <div class="text-xs font-bold leading-snug">${c.title}</div>
+                    <div class="text-[10px] font-mono ${active ? 'text-cyan-300' : 'text-slate-500'} mt-1">${c.badge}</div>
+                </button>
+                `;
+            }).join('');
+
+            const current = diagnosticCases.find(c => c.id === activeCaseId);
+            document.getElementById('diagnostic-detail').innerHTML = `
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                    <h3 class="text-sm font-bold text-cyan-300">${current.title}</h3>
+                    <span class="text-[10px] font-mono bg-cyan-500/10 text-cyan-300 px-2 py-0.5 rounded border border-cyan-500/30">SOP Guide</span>
+                </div>
+                <div>
+                    <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">1. Probable Root Causes</div>
+                    <ul class="list-disc list-inside text-xs text-slate-200 space-y-1">
+                        ${current.causes.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                </div>
+                <div>
+                    <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-1.5">2. Multimeter / HART Checkpoints</div>
+                    <ul class="list-disc list-inside text-xs text-slate-200 space-y-1">
+                        ${current.checkpoints.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3">
+                    <div class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">3. Corrective Action</div>
+                    <p class="text-xs text-slate-200 mt-1">${current.action}</p>
+                </div>
+            `;
+        }
+
+        function selectDiagnostic(id) {
+            activeCaseId = id;
+            renderDiagnostics();
+        }
+
+        // =========================================================================
+        // MODULE 5: ENGINEERING UNIT CONVERTER
+        // =========================================================================
+        // Conversion factors relative to 1 Bar
+        const pressureFactors = {
+            bar: 1,
+            psi: 14.5037738,
+            kgcm2: 1.0197162,
+            kpa: 100,
+            mpa: 0.1,
+            mbar: 1000,
+            mmh2o: 10197.162,
+            inwc: 401.46308
+        };
+
+        function convertPressure(sourceInput) {
+            const unit = sourceInput.getAttribute('data-punit');
+            const val = parseFloat(sourceInput.value);
+            if (isNaN(val)) return;
+
+            const barVal = val / pressureFactors[unit];
+            document.querySelectorAll('.p-input').forEach(inp => {
+                const targetUnit = inp.getAttribute('data-punit');
+                if (targetUnit !== unit) {
+                    const converted = barVal * pressureFactors[targetUnit];
+                    inp.value = Number(converted.toPrecision(6));
+                }
+            });
+        }
+
+        function resetPressureUnits() {
+            const barInp = document.querySelector('[data-punit="bar"]');
+            barInp.value = 1;
+            convertPressure(barInp);
+        }
+
+        function convertTemp(source) {
+            const cInp = document.getElementById('conv-c');
+            const fInp = document.getElementById('conv-f');
+            const kInp = document.getElementById('conv-k');
+
+            if (source === 'c') {
+                const c = parseFloat(cInp.value);
+                if (isNaN(c)) return;
+                fInp.value = ((c * 9/5) + 32).toFixed(2);
+                kInp.value = (c + 273.15).toFixed(2);
+            } else if (source === 'f') {
+                const f = parseFloat(fInp.value);
+                if (isNaN(f)) return;
+                const c = (f - 32) * 5/9;
+                cInp.value = c.toFixed(2);
+                kInp.value = (c + 273.15).toFixed(2);
+            } else if (source === 'k') {
+                const k = parseFloat(kInp.value);
+                if (isNaN(k)) return;
+                const c = k - 273.15;
+                cInp.value = c.toFixed(2);
+                fInp.value = ((c * 9/5) + 32).toFixed(2);
+            }
+        }
+
+        // =========================================================================
+        // INITIALIZE APP ON LOAD
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateLoopFromCurrent();
+            populateSensorTable();
+            calcSensorFromTemp();
+            renderLogs();
+            renderDiagnostics();
+        });
+    </script>
+</body>
+</html>
+```
